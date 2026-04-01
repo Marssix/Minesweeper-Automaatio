@@ -1,0 +1,285 @@
+/* ============================================================
+   Minesweeper - style.css
+   CSS custom properties drive all layout and visual token usage.
+   JavaScript writes class names only; no inline styles from JS.
+   ============================================================ */
+
+/* --- Root tokens ----------------------------------------- */
+:root {
+  --cell-size: 32px;
+  --cell-border-width: 2px;
+  --board-gap: 0px;
+
+  /* Colour palette */
+  --color-bg: #c0c0c0;
+  --color-header-bg: #c0c0c0;
+  --color-cell-unrevealed-face: #c0c0c0;
+  --color-cell-unrevealed-light: #ffffff;
+  --color-cell-unrevealed-shadow: #7b7b7b;
+  --color-cell-revealed-bg: #bdbdbd;
+  --color-cell-revealed-border: #7b7b7b;
+  --color-mine: #1a1a1a;
+  --color-exploded-bg: #ff4040;
+  --color-flag: #e00;
+
+  /* Number colours - classic Minesweeper convention */
+  --color-num-1: #0000ff;   /* blue */
+  --color-num-2: #007b00;   /* green */
+  --color-num-3: #ff0000;   /* red */
+  --color-num-4: #00007b;   /* dark blue */
+  --color-num-5: #7b0000;   /* dark red */
+  --color-num-6: #007b7b;   /* teal */
+  --color-num-7: #000000;   /* black */
+  --color-num-8: #7b7b7b;   /* grey */
+
+  --font-mono: "Courier New", Courier, monospace;
+  --font-cell: bold 14px var(--font-mono);
+  --font-display: bold 20px var(--font-mono);
+}
+
+/* --- Global reset ---------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #808080;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 24px 16px;
+  font-family: var(--font-mono);
+}
+
+/* --- Application wrapper --------------------------------- */
+#app {
+  background: var(--color-bg);
+  border: 3px solid;
+  border-color: #ffffff #7b7b7b #7b7b7b #ffffff;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px;
+  user-select: none;
+}
+
+/* --- Header bar ------------------------------------------ */
+#game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: var(--color-header-bg);
+  border: 3px solid;
+  border-color: #7b7b7b #ffffff #ffffff #7b7b7b;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  gap: 12px;
+}
+
+/* Seven-segment style displays */
+#mine-counter,
+#timer-display {
+  background: #000;
+  color: #ff0000;
+  font: var(--font-display);
+  letter-spacing: 2px;
+  min-width: 52px;
+  padding: 2px 4px;
+  text-align: right;
+  border: 2px inset #7b7b7b;
+}
+
+/* --- Difficulty controls --------------------------------- */
+#difficulty-controls {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+}
+
+#difficulty-controls label {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* --- New Game button ------------------------------------- */
+#new-game-btn {
+  background: var(--color-cell-unrevealed-face);
+  border: 2px solid;
+  border-color: #ffffff #7b7b7b #7b7b7b #ffffff;
+  cursor: pointer;
+  font: bold 12px var(--font-mono);
+  padding: 4px 10px;
+  min-width: 80px;
+}
+
+#new-game-btn:active {
+  border-color: #7b7b7b #ffffff #ffffff #7b7b7b;
+}
+
+#new-game-btn:focus-visible {
+  outline: 2px dotted #000;
+  outline-offset: 2px;
+}
+
+/* --- Game container (holds the board) ------------------- */
+#game-container {
+  position: relative;
+  border: 3px solid;
+  border-color: #7b7b7b #ffffff #ffffff #7b7b7b;
+}
+
+/* --- Board grid ------------------------------------------ */
+#board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell-size));
+  grid-template-rows:    repeat(var(--rows), var(--cell-size));
+  gap: var(--board-gap);
+  background: var(--color-bg);
+}
+
+/* --- Base cell ------------------------------------------- */
+.cell {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: var(--font-cell);
+  cursor: default;
+  overflow: hidden;
+}
+
+/* --- Unrevealed cell (raised 3-D look) ------------------- */
+.cell--unrevealed {
+  background: var(--color-cell-unrevealed-face);
+  border: var(--cell-border-width) solid;
+  border-color: var(--color-cell-unrevealed-light)
+                var(--color-cell-unrevealed-shadow)
+                var(--color-cell-unrevealed-shadow)
+                var(--color-cell-unrevealed-light);
+  cursor: pointer;
+}
+
+.cell--unrevealed:hover {
+  filter: brightness(1.05);
+}
+
+/* --- Revealed cell (flat, sunken look) ------------------- */
+.cell--revealed {
+  background: var(--color-cell-revealed-bg);
+  border: 1px solid var(--color-cell-revealed-border);
+  cursor: default;
+}
+
+/* --- Revealed empty cell --------------------------------- */
+.cell--revealed.cell--empty {
+  /* flat, no content */
+}
+
+/* --- Revealed numbered cells ----------------------------- */
+.cell--revealed.cell--1  { color: var(--color-num-1); }
+.cell--revealed.cell--2  { color: var(--color-num-2); }
+.cell--revealed.cell--3  { color: var(--color-num-3); }
+.cell--revealed.cell--4  { color: var(--color-num-4); }
+.cell--revealed.cell--5  { color: var(--color-num-5); }
+.cell--revealed.cell--6  { color: var(--color-num-6); }
+.cell--revealed.cell--7  { color: var(--color-num-7); }
+.cell--revealed.cell--8  { color: var(--color-num-8); }
+
+/* --- Flagged cell ---------------------------------------- */
+.cell--flagged::before {
+  content: "\1F6A9"; /* flag emoji fallback */
+  font-size: 16px;
+  color: var(--color-flag);
+}
+
+/* --- Mine revealed on game over -------------------------- */
+.cell--mine::before {
+  content: "\1F4A3"; /* bomb emoji fallback */
+  font-size: 16px;
+  color: var(--color-mine);
+}
+
+/* --- Exploded mine (the one the player hit) -------------- */
+.cell--exploded {
+  background: var(--color-exploded-bg) !important;
+}
+
+/* --- End-state overlay ----------------------------------- */
+.end-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  z-index: 10;
+  gap: 8px;
+}
+
+.end-overlay__title {
+  font: bold 28px var(--font-mono);
+}
+
+.end-overlay__time {
+  font: 16px var(--font-mono);
+}
+
+.end-overlay__hint {
+  font: 12px var(--font-mono);
+  opacity: 0.8;
+}
+
+/* --- Responsive: shrink cells on narrow viewports -------- */
+@media (max-width: 1023px) {
+  :root {
+    --cell-size: 24px;
+  }
+
+  .cell--flagged::before,
+  .cell--mine::before {
+    font-size: 12px;
+  }
+
+  #mine-counter,
+  #timer-display {
+    font-size: 16px;
+    min-width: 42px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --cell-size: 20px;
+  }
+
+  .cell {
+    font-size: 11px;
+  }
+
+  .cell--flagged::before,
+  .cell--mine::before {
+    font-size: 10px;
+  }
+
+  #game-header {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  #difficulty-controls {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

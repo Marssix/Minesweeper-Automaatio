@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Miinaharava</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>💣 Miinaharava</h1>
+    </header>
+
+    <div class="controls">
+      <div class="difficulty-selector">
+        <button class="diff-btn active" data-diff="easy">Helppo</button>
+        <button class="diff-btn" data-diff="medium">Keski</button>
+        <button class="diff-btn" data-diff="hard">Vaikea</button>
+      </div>
+      <div class="game-info">
+        <div class="info-box" id="mine-counter">💣 010</div>
+        <button class="new-game-btn" id="new-game-btn" title="Uusi peli">🙂</button>
+        <div class="info-box" id="timer">⏱ 000</div>
+      </div>
+    </div>
+
+    <div class="board-container">
+      <div id="board"></div>
+    </div>
+
+    <div class="scores-container">
+      <button class="scores-btn" id="scores-btn">🏆 Tulokset</button>
+    </div>
+  </div>
+
+  <!-- Pelin lopetus -modal -->
+  <div class="modal" id="game-modal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-icon" id="modal-icon"></div>
+      <div class="modal-message" id="modal-message"></div>
+      <div class="modal-time" id="modal-time"></div>
+      <div class="name-input" id="name-input-container" style="display:none">
+        <p>Uusi ennätys! Syötä nimesi:</p>
+        <input type="text" id="player-name" maxlength="20" placeholder="Nimesi">
+        <button id="save-score-btn">Tallenna</button>
+      </div>
+      <button class="modal-btn" id="modal-new-game">Uusi peli</button>
+    </div>
+  </div>
+
+  <!-- Tulostaulukko-modal -->
+  <div class="modal" id="scores-modal" role="dialog" aria-modal="true">
+    <div class="modal-content scores-modal-content">
+      <h2>🏆 Parhaat tulokset</h2>
+      <div class="scores-tables" id="scores-tables"></div>
+      <button class="modal-btn" id="close-scores-btn">Sulje</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

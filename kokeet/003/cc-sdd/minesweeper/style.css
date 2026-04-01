@@ -1,0 +1,168 @@
+/* =========================================================
+   Base
+   ========================================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #1a1a2e;
+  color: #eee;
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem;
+  min-height: 100vh;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+h1 {
+  font-size: 1.8rem;
+  letter-spacing: 0.05em;
+  color: #e0e0ff;
+}
+
+/* =========================================================
+   HUD
+   ========================================================= */
+#hud {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+#difficulty-select {
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #16213e;
+  color: #eee;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+#status-bar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background: #16213e;
+  border: 2px solid #444;
+  border-radius: 8px;
+  padding: 0.5rem 1.2rem;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+#mine-counter,
+#timer {
+  min-width: 5ch;
+  text-align: center;
+}
+
+#reset-btn {
+  font-size: 1.4rem;
+  background: none;
+  border: 2px solid #555;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 0.1rem 0.5rem;
+  line-height: 1.4;
+  transition: background 0.15s;
+}
+
+#reset-btn:hover {
+  background: #2a2a5e;
+}
+
+/* =========================================================
+   Message banner
+   ========================================================= */
+.message {
+  min-height: 1.8rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.message.win  { color: #7eff7e; }
+.message.loss { color: #ff7e7e; }
+
+/* =========================================================
+   Board & cells
+   ========================================================= */
+#board {
+  user-select: none;
+}
+
+#board table {
+  border-collapse: collapse;
+}
+
+.cell {
+  width: 32px;
+  height: 32px;
+  border: 2px outset #888;
+  background: #3a3a5c;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+  transition: background 0.08s;
+}
+
+.cell:hover {
+  background: #4a4a7c;
+}
+
+/* Revealed (safe) cell */
+.cell.revealed {
+  background: #c8c8d8;
+  border: 1px inset #aaa;
+  color: #111;
+  cursor: default;
+}
+
+.cell.revealed:hover {
+  background: #c8c8d8;
+}
+
+/* Number colours (classic Minesweeper palette) */
+.cell.count-1 { color: #0000ff; }
+.cell.count-2 { color: #007b00; }
+.cell.count-3 { color: #ff0000; }
+.cell.count-4 { color: #00007b; }
+.cell.count-5 { color: #7b0000; }
+.cell.count-6 { color: #007b7b; }
+.cell.count-7 { color: #000000; }
+.cell.count-8 { color: #7b7b7b; }
+
+/* Flagged cell */
+.cell.flagged {
+  background: #3a3a5c;
+  cursor: default;
+}
+
+/* Revealed mine (end-of-game reveal) */
+.cell.mine {
+  background: #555;
+  cursor: default;
+}
+
+/* The mine that was clicked — detonated */
+.cell.detonated {
+  background: #cc2222;
+  cursor: default;
+}

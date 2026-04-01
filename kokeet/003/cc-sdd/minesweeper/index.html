@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minesweeper</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <h1>Minesweeper</h1>
+
+    <div id="hud">
+      <select id="difficulty-select">
+        <option value="beginner">Beginner (9×9, 10 mines)</option>
+        <option value="intermediate">Intermediate (16×16, 40 mines)</option>
+        <option value="expert">Expert (30×16, 99 mines)</option>
+      </select>
+
+      <div id="status-bar">
+        <span id="mine-counter" title="Mines remaining">💣 000</span>
+        <button id="reset-btn" title="New game">🙂</button>
+        <span id="timer" title="Elapsed time">⏱ 000</span>
+      </div>
+    </div>
+
+    <div id="message" class="message"></div>
+    <div id="board"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

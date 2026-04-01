@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minesweeper</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="game-header">
+      <span id="mine-counter" aria-label="Mines remaining">010</span>
+      <button id="restart-btn" aria-label="New game" title="New game">🙂</button>
+      <span id="timer" aria-label="Elapsed time">000</span>
+    </header>
+
+    <nav id="difficulty-selector" aria-label="Difficulty">
+      <button class="preset-btn" data-preset="Beginner">Beginner</button>
+      <button class="preset-btn" data-preset="Intermediate">Intermediate</button>
+      <button class="preset-btn" data-preset="Expert">Expert</button>
+      <button id="custom-toggle-btn">Custom</button>
+    </nav>
+
+    <form id="custom-form" hidden aria-label="Custom game settings">
+      <label>Width <input id="custom-width" type="number" min="2" max="50" value="9" /></label>
+      <label>Height <input id="custom-height" type="number" min="2" max="30" value="9" /></label>
+      <label>Mines <input id="custom-mines" type="number" min="1" value="10" /></label>
+      <button type="submit">Start</button>
+      <span id="custom-error" class="error-msg" hidden></span>
+    </form>
+
+    <div id="board" role="grid" aria-label="Minesweeper board"></div>
+
+    <div id="overlay" hidden>
+      <div id="overlay-content">
+        <p id="overlay-message"></p>
+        <p id="overlay-time"></p>
+        <button id="overlay-restart-btn">Play Again</button>
+      </div>
+    </div>
+
+    <aside id="best-times" aria-label="Best times">
+      <h2>Best Times</h2>
+      <ul>
+        <li>Beginner: <span id="best-Beginner">—</span></li>
+        <li>Intermediate: <span id="best-Intermediate">—</span></li>
+        <li>Expert: <span id="best-Expert">—</span></li>
+      </ul>
+    </aside>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

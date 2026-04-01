@@ -1,0 +1,63 @@
+# NPM Package Exclusions
+# Files to exclude from npm publish (even if committed to git)
+
+# Internal workflow development files
+.claude/commands/internal/
+.claude/commands/release.md
+.claude/commands/validate.md
+.claude/commands/meta/announce-release.md
+.claude/skills/x-announcement/
+.spec-flow/testing/
+
+# Archived files (deprecated/legacy)
+.claude/commands/archive/
+.spec-flow/memory/archive/
+
+# Local settings and overrides
+.claude/settings.local.json
+
+# Development and testing
+*.test.js
+*.spec.js
+.vscode/
+.idea/
+
+# Git files
+.gitignore
+.gitattributes
+
+# CI/CD (keep workflows but exclude run artifacts)
+.github/workflows/*.log
+
+# Documentation for contributors (keep user docs)
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+
+# Temporary files
+*.tmp
+*.log
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+
+# Local test directories
+test-projects/
+examples/local/
+
+# Build artifacts that shouldn't be published
+# Note: dist/ is NOT excluded - it contains the package distribution files
+# dist/  <- Removed: dist is the primary package content, included via package.json "files"
+build/
+coverage/
+
+# Package manager files
+package-lock.json
+yarn.lock
+pnpm-lock.yaml

@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+dist/
+
+# Node / TypeScript
+node_modules/
+dist/
+build/
+public/js/
+*.log
+coverage/
+*.tsbuildinfo
+
+# Go
+*.exe
+*.test
+vendor/
+
+# Rust
+target/
+*.rs.bk
+
+# Universal
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.env
+.env.*

@@ -1,0 +1,25 @@
+feature: minesweeper-web-game
+title: "Minesweeper Web Game"
+description: "A browser-based Minesweeper game implemented in HTML/CSS/JavaScript"
+type: feature
+workflow_type: feature
+phase: tasks
+status: in_progress
+started_at: "2026-03-29T00:00:00Z"
+planning:
+  mode: standard
+  ultrathink_enabled: false
+phases:
+  spec: completed
+  clarify: pending
+  plan: completed
+  tasks: pending
+  implement: pending
+  optimize: pending
+  ship: pending
+  finalize: pending
+git:
+  branch: feature/001-minesweeper-web-game
+  worktree_enabled: false
+auto_mode:
+  enabled: false

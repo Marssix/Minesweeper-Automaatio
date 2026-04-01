@@ -1,0 +1,38 @@
+feature: minesweeper-peli-selaimessa-pelattava-klassinen
+description: "minesweeper-peli selaimessa pelattava klassinen miinaharava-peli"
+slug: 001-minesweeper-peli-selaimessa-pelattava-klassinen
+type: feature
+phase: optimize
+status: in_progress
+started_at: "2026-03-28T00:00:00"
+workflow:
+  type: standard
+  has_ui: true
+  is_improvement: false
+  has_metrics: false
+  has_deployment_impact: false
+classification:
+  HAS_UI: true
+  IS_IMPROVEMENT: false
+  HAS_METRICS: false
+  HAS_DEPLOYMENT_IMPACT: false
+  recommended_workflow: standard
+git:
+  branch: feat/001-minesweeper-peli-selaimessa-pelattava-klassinen
+  worktree_enabled: false
+  worktree_path: ""
+phases:
+  spec: completed
+  clarify: completed
+  plan: completed
+  tasks: completed
+  analyze: completed
+  implement: completed
+  optimize: pending
+  ship: pending
+  finalize: pending
+planning:
+  mode: standard
+  ultrathink_enabled: false
+auto_mode:
+  enabled: false

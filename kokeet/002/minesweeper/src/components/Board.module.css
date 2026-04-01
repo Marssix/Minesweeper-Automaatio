@@ -1,0 +1,5 @@
+.board {
+  display: inline-grid;
+  border: 3px inset #888;
+  background: #bdbdbd;
+}

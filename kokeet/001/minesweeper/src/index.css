@@ -1,0 +1,69 @@
+/* -----------------------------------------------------------------------
+   CSS custom properties — light theme
+   ----------------------------------------------------------------------- */
+:root {
+  --cell-size: clamp(24px, 5vw, 34px);
+
+  --page-bg: #c0c0c0;
+  --header-bg: #c0c0c0;
+  --board-bg: #7b7b7b;
+
+  --cell-bg: #c0c0c0;
+  --cell-revealed-bg: #d4d0c8;
+  --cell-mine-bg: #c0c0c0;
+  --cell-triggered-bg: #ff4444;
+  --cell-shadow-light: #ffffff;
+  --cell-shadow-dark: #808080;
+  --cell-border: #999;
+
+  --display-bg: #000;
+  --display-color: #f00;
+
+  --text-primary: #111;
+  --text-secondary: #555;
+  --accent-color: #0066cc;
+}
+
+/* -----------------------------------------------------------------------
+   Dark theme
+   ----------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-bg: #1a1a1a;
+    --header-bg: #2a2a2a;
+    --board-bg: #3a3a3a;
+
+    --cell-bg: #3a3a3a;
+    --cell-revealed-bg: #2a2a2a;
+    --cell-mine-bg: #3a3a3a;
+    --cell-triggered-bg: #cc2200;
+    --cell-shadow-light: #555;
+    --cell-shadow-dark: #111;
+    --cell-border: #444;
+
+    --display-bg: #000;
+    --display-color: #f00;
+
+    --text-primary: #e8e8e8;
+    --text-secondary: #aaa;
+    --accent-color: #66aaff;
+  }
+}
+
+/* -----------------------------------------------------------------------
+   Global reset
+   ----------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--page-bg);
+  color: var(--text-primary);
+  -webkit-tap-highlight-color: transparent;
+}

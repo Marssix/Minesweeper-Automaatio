@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minesweeper</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="game-header">
+      <span id="mine-counter" aria-label="Mines remaining">010</span>
+
+      <div id="difficulty-controls" role="group" aria-label="Difficulty">
+        <label>
+          <input type="radio" name="difficulty" value="beginner" checked>
+          Beginner
+        </label>
+        <label>
+          <input type="radio" name="difficulty" value="intermediate">
+          Intermediate
+        </label>
+        <label>
+          <input type="radio" name="difficulty" value="expert">
+          Expert
+        </label>
+      </div>
+
+      <button id="new-game-btn" type="button">New Game</button>
+
+      <span id="timer-display" aria-label="Elapsed time">000</span>
+    </header>
+
+    <main id="game-container">
+      <!-- #board is inserted here by renderBoard() -->
+    </main>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

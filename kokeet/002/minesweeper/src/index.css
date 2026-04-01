@@ -1,0 +1,54 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #c0c0c0;
+  font-family: Arial, sans-serif;
+}
+
+#root {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  min-height: 100vh;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.app-title {
+  font-size: 28px;
+  font-weight: bold;
+  color: #222;
+  margin: 0 0 12px 0;
+  font-family: Arial, sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.game-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: #c0c0c0;
+  border: 3px outset #fff;
+  padding: 8px;
+}
+
+.status-message {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #222;
+  text-align: center;
+  width: 100%;
+  padding: 4px;
+  background: #bdbdbd;
+  border: 2px inset #888;
+}

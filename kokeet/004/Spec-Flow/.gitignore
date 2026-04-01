@@ -1,0 +1,42 @@
+﻿# OS cruft
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/
+.idea/
+.cursor/
+
+# Local agent overrides
+.claude/settings.local.json
+.claude/skills/x-announcement.md
+.claude/commands/release.md
+.claude/commands/x-announce.md
+.claude\skills\x-announcement.md
+
+# Logs and scratch files
+*.log
+*.tmp
+*.backup
+
+# Token cache or context compaction output
+.spec-flow/**/*.bak
+
+# Temporary documentation files
+TWITTER_ANNOUNCEMENT.md
+GITHUB_SETUP_INSTRUCTIONS.md
+
+# HTML blueprint mockups (temporary development artifacts)
+**/mockups/
+
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build outputs
+dist/
+build/
+.github-package/
+
+PUBLISHING.md.spec-flow/scripts/__pycache__/
+.spec-flow/scripts/__pycache__/

@@ -1,0 +1,214 @@
+# Domain Memory v1.0
+# Persistent structured state for agent workflows
+# Location: specs/001-minesweeper-web-game/domain-memory.yaml
+#
+# CRITICAL: This file lives ON DISK, not in agent context.
+# Workers read/write to this file. No shared context between Workers.
+# Tests are the SOURCE OF TRUTH for feature status.
+
+version: "1.0"
+created: "2026-03-29T00:00:00Z"
+last_updated: "2026-03-29T00:00:00Z"
+
+# === PROJECT GOAL ===
+goal:
+  original_prompt: "A browser-based Minesweeper game implemented in HTML/CSS/JavaScript"
+  expanded_description: >
+    A fully playable Minesweeper clone running in a single HTML file (or small file set)
+    with no external dependencies beyond vanilla HTML/CSS/JS. The game renders a
+    configurable grid, places mines randomly while guaranteeing the first clicked cell is
+    always safe, cascades reveals via flood-fill for empty cells, supports right-click
+    flagging, detects win/loss conditions, shows an elapsed-time counter, and offers three
+    difficulty presets (Easy 9x9/10 mines, Medium 16x16/40 mines, Hard 30x16/99 mines).
+  success_criteria:
+    - "Game board renders correctly for all three difficulty presets"
+    - "Mines are placed only after the first click and the first cell is never a mine"
+    - "Revealing an empty cell recursively reveals all connected empty/numbered cells"
+    - "Right-clicking a hidden cell toggles a flag; flagged cells cannot be revealed"
+    - "Uncovering a mine triggers the lose state and reveals the full board"
+    - "Flagging all mines without uncovering any triggers the win state"
+    - "Timer starts on first click and stops on win or lose"
+    - "Difficulty selector resets the board to the chosen preset"
+  constraints:
+    - "Vanilla HTML/CSS/JS only — no frameworks, no build tools"
+    - "Single-page; all assets self-contained or inline"
+    - "Must work in modern evergreen browsers (Chrome, Firefox, Edge, Safari)"
+
+# === FEATURE BACKLOG ===
+features:
+  - id: "F001"
+    name: "Game board and cell rendering"
+    description: >
+      Create the HTML skeleton and CSS grid layout that renders a responsive board.
+      Each cell must visually represent all possible states: hidden (covered),
+      revealed (number 1-8 or blank), flagged, and mine-exploded. Include neighbour-count
+      colour coding (classic Minesweeper palette).
+    status: "untested"
+    test_file: ""
+    impl_file: "index.html"
+    priority: 1
+    dependencies: []
+    domain: "frontend"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+  - id: "F002"
+    name: "Difficulty selection and board initialisation"
+    description: >
+      Implement the three difficulty presets — Easy (9x9, 10 mines), Medium (16x16, 40
+      mines), Hard (30x16, 99 mines) — via a UI control (buttons or select). Selecting a
+      difficulty resets and re-renders the board with the correct dimensions and mine
+      count. Board state is held in a JS data structure (2-D array of cell objects).
+    status: "untested"
+    test_file: ""
+    impl_file: "index.html"
+    priority: 2
+    dependencies: ["F001"]
+    domain: "frontend"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+  - id: "F003"
+    name: "Mine placement with first-click safety"
+    description: >
+      On the player's very first left-click, distribute mines randomly across the board
+      while excluding the clicked cell (and optionally its 8 neighbours) from mine
+      placement. After placement, compute and store the neighbour mine count for every
+      non-mine cell. Mine placement must never occur before the first click.
+    status: "untested"
+    test_file: ""
+    impl_file: "index.html"
+    priority: 3
+    dependencies: ["F002"]
+    domain: "general"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+  - id: "F004"
+    name: "Cell reveal logic with flood-fill"
+    description: >
+      Left-clicking a hidden, unflagged cell reveals it. If the cell has zero mine
+      neighbours, recursively reveal all connected cells (flood-fill / BFS/DFS) until
+      numbered or mine borders are reached. Clicking a revealed numbered cell does not
+      trigger flood-fill. Clicking a mine cell transitions to the lose state (F006).
+    status: "untested"
+    test_file: ""
+    impl_file: "index.html"
+    priority: 4
+    dependencies: ["F003"]
+    domain: "general"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+  - id: "F005"
+    name: "Flag and unflag cells"
+    description: >
+      Right-clicking (contextmenu event) a hidden cell places a flag marker; right-clicking
+      again removes it. Flagged cells are immune to left-click reveals. A mine counter in
+      the UI shows remaining mines (total mines minus flags placed). Flags on non-mine
+      cells are valid gameplay moves and must not be blocked.
+    status: "untested"
+    test_file: ""
+    impl_file: "index.html"
+    priority: 5
+    dependencies: ["F001"]
+    domain: "frontend"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+  - id: "F006"
+    name: "Win and lose detection"
+    description: >
+      Lose condition: player reveals a mine cell — immediately stop the timer, reveal all
+      mines (highlighting the fatal cell distinctly), disable further interaction, and
+      display a game-over message. Win condition: all non-mine cells are revealed (flags on
+      remaining hidden cells are not required) — stop the timer, display a win message, and
+      optionally auto-flag remaining mines.
+    status: "untested"
+    test_file: ""
+    impl_file: "index.html"
+    priority: 6
+    dependencies: ["F004", "F005"]
+    domain: "general"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+  - id: "F007"
+    name: "Timer display"
+    description: >
+      Show an elapsed-time counter (seconds, capped at 999 to match classic Minesweeper).
+      Timer starts on the first left-click or first flag placement. Timer stops when the
+      game ends (win or lose). Resetting/changing difficulty resets the timer to 000.
+      Display styled to match the classic 7-segment digit aesthetic.
+    status: "untested"
+    test_file: ""
+    impl_file: "index.html"
+    priority: 7
+    dependencies: ["F006"]
+    domain: "frontend"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+# === PROGRESS LOG ===
+log:
+  - timestamp: "2026-03-29T00:00:00Z"
+    agent: "initializer"
+    action: "expanded_goal"
+    feature_id: null
+    result: "Initialized domain memory with 7 features for browser-based Minesweeper"
+    duration_ms: 0
+
+# === TRIED APPROACHES ===
+tried: {}
+
+# === CURRENT FOCUS ===
+current:
+  feature_id: null
+  started_at: null
+  status: "idle"
+
+# === TEST SUMMARY ===
+tests:
+  total: 0
+  passing: 0
+  failing: 0
+  skipped: 0
+  last_run: null
+  command: ""
+  coverage: null
+
+# === METADATA ===
+metadata:
+  workflow_type: "feature"
+  parent_epic: null
+  sprint_id: null
+  source: "initializer"
+  migration_date: null

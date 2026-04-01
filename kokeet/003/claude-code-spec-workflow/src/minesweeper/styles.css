@@ -1,0 +1,158 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #c0c0c0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+#app {
+  background: #c0c0c0;
+  border: 3px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  padding: 8px;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* HUD */
+#hud {
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.counter {
+  background: #000;
+  color: #f00;
+  font-family: 'Courier New', monospace;
+  font-size: 24px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  padding: 2px 6px;
+  min-width: 48px;
+  text-align: right;
+  border: 2px inset #808080;
+}
+
+#reset-btn {
+  font-size: 20px;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  border: 3px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  background: #c0c0c0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+#reset-btn:active {
+  border-color: #808080 #ffffff #ffffff #808080;
+}
+
+/* Difficulty selector */
+#controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+#controls label {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+#difficulty {
+  font-size: 13px;
+  padding: 2px 4px;
+  background: #c0c0c0;
+  border: 2px inset #808080;
+  cursor: pointer;
+}
+
+/* Board */
+#board-wrapper {
+  border: 3px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  display: inline-block;
+}
+
+#board {
+  display: grid;
+  gap: 0;
+}
+
+/* Cells */
+.cell {
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  border: 3px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  background: #c0c0c0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cell:active {
+  border-color: #808080 #ffffff #ffffff #808080;
+  background: #c0c0c0;
+}
+
+.cell.revealed {
+  border: 1px solid #808080;
+  background: #c0c0c0;
+  cursor: default;
+}
+
+.cell.revealed.mine {
+  background: #ff0000;
+}
+
+.cell.flagged {
+  cursor: pointer;
+}
+
+.cell:disabled {
+  cursor: default;
+}
+
+/* Status message */
+.status {
+  text-align: center;
+  font-size: 16px;
+  font-weight: bold;
+  min-height: 24px;
+  padding: 2px 0;
+}
+
+.status.won {
+  color: #007b00;
+}
+
+.status.lost {
+  color: #ff0000;
+}

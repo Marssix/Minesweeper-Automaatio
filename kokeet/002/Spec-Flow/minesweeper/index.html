@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minesweeper</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="app">
+    <header>
+      <h1>Minesweeper</h1>
+    </header>
+
+    <div id="controls">
+      <div id="difficulty-selector">
+        <label for="difficulty">Vaikeustaso:</label>
+        <select id="difficulty">
+          <option value="easy">Helppo (9×9, 10 miinaa)</option>
+          <option value="medium" selected>Keskitaso (16×16, 40 miinaa)</option>
+          <option value="hard">Vaikea (30×16, 99 miinaa)</option>
+        </select>
+      </div>
+
+      <div id="status-bar">
+        <div id="mine-counter" title="Jäljellä olevat miinat">
+          <span>💣</span>
+          <span id="mines-remaining">40</span>
+        </div>
+
+        <button id="new-game-btn" title="Uusi peli">Uusi peli</button>
+
+        <div id="timer-display" title="Kulunut aika">
+          <span>⏱</span>
+          <span id="timer">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="board-wrapper">
+      <div id="board"></div>
+    </div>
+
+    <!-- Häviö-overlay -->
+    <div id="overlay-lose" class="overlay hidden">
+      <div class="overlay-box">
+        <div class="overlay-icon">💥</div>
+        <h2>Hävisit!</h2>
+        <p>Osuit miinaan.</p>
+        <button class="play-again-btn">Pelaa uudelleen</button>
+      </div>
+    </div>
+
+    <!-- Voitto-overlay -->
+    <div id="overlay-win" class="overlay hidden">
+      <div class="overlay-box">
+        <div class="overlay-icon">🎉</div>
+        <h2>Voitit!</h2>
+        <p id="win-time">Aika: 0 s</p>
+        <button class="play-again-btn">Pelaa uudelleen</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

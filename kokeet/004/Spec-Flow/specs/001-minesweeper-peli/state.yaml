@@ -1,0 +1,24 @@
+feature: minesweeper-peli
+slug: 001-minesweeper-peli
+description: "Minesweeper peli"
+status: planning
+phase: spec
+started_at: "2026-03-30T00:00:00Z"
+last_updated: "2026-03-30T00:00:00Z"
+phases:
+  spec: pending
+  clarify: pending
+  plan: pending
+  tasks: pending
+  implement: pending
+  optimize: pending
+  ship: pending
+  finalize: pending
+git:
+  branch: feature/001-minesweeper-peli
+  worktree_enabled: false
+planning:
+  mode: standard
+  ultrathink_enabled: false
+auto_mode:
+  enabled: false

@@ -1,0 +1,270 @@
+/* =========================================================
+   Minesweeper — style.css
+   ========================================================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #1a1a2e;
+  color: #e0e0e0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 24px 12px;
+}
+
+/* ---- App shell ---- */
+#app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 960px;
+}
+
+h1 {
+  font-size: 2rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #c8e6c9;
+}
+
+/* ---- Controls ---- */
+#controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+#difficulty-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+#difficulty {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #555;
+  background: #16213e;
+  color: #e0e0e0;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+/* ---- Status bar ---- */
+#status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 480px;
+  background: #16213e;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+#mine-counter,
+#timer-display {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 60px;
+}
+
+#timer-display {
+  justify-content: flex-end;
+}
+
+#new-game-btn {
+  padding: 6px 20px;
+  border-radius: 8px;
+  border: none;
+  background: #2e7d32;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+#new-game-btn:hover {
+  background: #388e3c;
+}
+
+#new-game-btn:active {
+  background: #1b5e20;
+}
+
+/* ---- Board wrapper ---- */
+#board-wrapper {
+  overflow-x: auto;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 4px;
+}
+
+/* ---- Board grid ---- */
+#board {
+  display: inline-grid;
+  gap: 2px;
+  border: 3px solid #37474f;
+  border-radius: 4px;
+  background: #37474f;
+  padding: 3px;
+  /* grid-template-columns set dynamically in JS */
+}
+
+/* ---- Cells ---- */
+.cell {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: bold;
+  border-radius: 3px;
+  cursor: pointer;
+  user-select: none;
+  background: #546e7a;
+  border: 2px solid #78909c;
+  transition: background 0.07s, border-color 0.07s;
+}
+
+.cell:hover:not(.revealed):not(.game-over-cell) {
+  background: #607d8b;
+  border-color: #90a4ae;
+}
+
+.cell:active:not(.revealed):not(.game-over-cell) {
+  background: #455a64;
+}
+
+/* Revealed — empty */
+.cell.revealed {
+  background: #eceff1;
+  border-color: #b0bec5;
+  color: #212121;
+  cursor: default;
+}
+
+/* Revealed — flagged (wrong flag on game over) */
+.cell.wrong-flag {
+  background: #ffcdd2;
+  border-color: #ef9a9a;
+}
+
+/* Flagged (unrevealed) */
+.cell.flagged {
+  background: #546e7a;
+  border-color: #78909c;
+  font-size: 1.1rem;
+}
+
+/* Mine revealed on game over */
+.cell.mine {
+  background: #b71c1c;
+  border-color: #ef5350;
+  color: #fff;
+  cursor: default;
+}
+
+/* Mine that was clicked (the losing cell) */
+.cell.mine-hit {
+  background: #ff1744;
+  border-color: #ff5252;
+  cursor: default;
+}
+
+/* ---- Number colours (classic Minesweeper palette) ---- */
+.cell.n1 { color: #0000ff; }
+.cell.n2 { color: #007b00; }
+.cell.n3 { color: #ff0000; }
+.cell.n4 { color: #00007b; }
+.cell.n5 { color: #7b0000; }
+.cell.n6 { color: #007b7b; }
+.cell.n7 { color: #000000; }
+.cell.n8 { color: #7b7b7b; }
+
+/* ---- Overlay ---- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.overlay-box {
+  background: #1e3a5f;
+  border: 2px solid #42a5f5;
+  border-radius: 16px;
+  padding: 36px 48px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+}
+
+.overlay-icon {
+  font-size: 3.5rem;
+  line-height: 1;
+}
+
+.overlay-box h2 {
+  font-size: 2rem;
+  color: #e3f2fd;
+}
+
+.overlay-box p {
+  font-size: 1.1rem;
+  color: #b0bec5;
+}
+
+.play-again-btn {
+  margin-top: 8px;
+  padding: 10px 28px;
+  border-radius: 10px;
+  border: none;
+  background: #1565c0;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.play-again-btn:hover {
+  background: #1976d2;
+}
+
+.play-again-btn:active {
+  background: #0d47a1;
+}
+
+/* ---- Disable board interaction after game ends ---- */
+#board.game-over .cell:not(.revealed):not(.mine):not(.mine-hit) {
+  cursor: default;
+}

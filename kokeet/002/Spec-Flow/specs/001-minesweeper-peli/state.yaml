@@ -1,0 +1,24 @@
+feature:
+  slug: 001-minesweeper-peli
+  branch: feat/001-minesweeper-peli
+  created: 2026-03-28T00:00:00
+  description: "Minesweeper-peli — selainpohjainen Minesweeper HTML/CSS/JS:llä"
+
+classification:
+  HAS_UI: true
+  IS_IMPROVEMENT: false
+  HAS_METRICS: false
+  HAS_DEPLOYMENT_IMPACT: false
+  recommended_workflow: standard
+
+phases:
+  spec: completed
+  clarify: pending
+  plan: completed
+  tasks: pending
+  implement: completed
+  optimize: pending
+  ship: pending
+
+current_phase: optimize
+status: planning

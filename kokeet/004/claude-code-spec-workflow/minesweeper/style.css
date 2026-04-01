@@ -1,0 +1,390 @@
+/* =============================================
+   MIINAHARAVA — style.css
+   ============================================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #1a1a2e;
+  color: #eee;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* --- Header --- */
+header h1 {
+  font-size: 2rem;
+  text-align: center;
+  color: #e94560;
+  text-shadow: 0 0 20px rgba(233, 69, 96, 0.4);
+  letter-spacing: 2px;
+}
+
+/* --- Controls --- */
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.difficulty-selector {
+  display: flex;
+  gap: 8px;
+}
+
+.diff-btn {
+  padding: 8px 22px;
+  border: 2px solid #444;
+  border-radius: 6px;
+  background: #16213e;
+  color: #aaa;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.15s;
+}
+
+.diff-btn.active,
+.diff-btn:hover {
+  border-color: #e94560;
+  color: #fff;
+  background: #e94560;
+}
+
+.game-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Digitaalinäyttö */
+.info-box {
+  background: #000;
+  color: #f00;
+  font-family: 'Courier New', monospace;
+  font-size: 1.4rem;
+  font-weight: bold;
+  padding: 4px 12px;
+  border-radius: 4px;
+  border: 2px inset #555;
+  min-width: 88px;
+  text-align: center;
+  letter-spacing: 2px;
+}
+
+.new-game-btn {
+  font-size: 1.8rem;
+  background: #c0c0c0;
+  border: 3px outset #888;
+  border-radius: 4px;
+  width: 50px;
+  height: 50px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-style 0.08s;
+  line-height: 1;
+}
+
+.new-game-btn:active {
+  border-style: inset;
+}
+
+/* --- Pelilauta --- */
+.board-container {
+  overflow: auto;
+  max-width: 100%;
+}
+
+#board {
+  display: inline-grid;
+  gap: 2px;
+  background: #808080;
+  border: 4px outset #888;
+  padding: 4px;
+  cursor: default;
+}
+
+/* --- Ruudut --- */
+.cell {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: bold;
+  user-select: none;
+  border-radius: 2px;
+}
+
+.cell.closed {
+  background: #bdbdbd;
+  border: 3px outset #888;
+  cursor: pointer;
+}
+
+.cell.closed:hover {
+  background: #d0d0d0;
+}
+
+.cell.closed:active {
+  border-style: inset;
+  background: #b0b0b0;
+}
+
+.cell.open {
+  background: #c0c0c0;
+  border: 1px solid #999;
+  cursor: default;
+}
+
+.cell.flagged {
+  background: #bdbdbd;
+  border: 3px outset #888;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.cell.mine-hit {
+  background: #ff4444;
+  border: 1px solid #cc0000;
+}
+
+.cell.mine-revealed {
+  background: #c0c0c0;
+  border: 1px solid #999;
+}
+
+.cell.wrong-flag {
+  background: #ffa0a0;
+  border: 1px solid #cc0000;
+}
+
+/* Numerovärit (klassinen miinaharava) */
+.cell[data-n="1"] { color: #0000ff; }
+.cell[data-n="2"] { color: #008000; }
+.cell[data-n="3"] { color: #ff0000; }
+.cell[data-n="4"] { color: #000080; }
+.cell[data-n="5"] { color: #800000; }
+.cell[data-n="6"] { color: #008080; }
+.cell[data-n="7"] { color: #000000; }
+.cell[data-n="8"] { color: #808080; }
+
+/* --- Tulokset-painike --- */
+.scores-container {
+  display: flex;
+  justify-content: center;
+}
+
+.scores-btn {
+  padding: 8px 28px;
+  background: #16213e;
+  border: 2px solid #444;
+  border-radius: 6px;
+  color: #aaa;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.15s;
+}
+
+.scores-btn:hover {
+  border-color: #ffd700;
+  color: #ffd700;
+}
+
+/* --- Modaalit --- */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal.visible {
+  display: flex;
+}
+
+.modal-content {
+  background: #16213e;
+  border: 2px solid #e94560;
+  border-radius: 14px;
+  padding: 36px 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-width: 280px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+.modal-icon  { font-size: 3rem; }
+.modal-message { font-size: 1.6rem; font-weight: bold; }
+.modal-time  { font-size: 1.05rem; color: #aaa; }
+
+/* Nimensyöttö */
+.name-input {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.name-input p {
+  color: #ffd700;
+  font-size: 0.95rem;
+}
+
+.name-input input {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 2px solid #444;
+  background: #0f3460;
+  color: #fff;
+  font-size: 1rem;
+  text-align: center;
+  width: 100%;
+}
+
+.name-input input:focus {
+  outline: none;
+  border-color: #e94560;
+}
+
+.name-input button,
+.modal-btn {
+  padding: 10px 30px;
+  background: #e94560;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.15s;
+  width: 100%;
+}
+
+.name-input button:hover,
+.modal-btn:hover {
+  background: #c73652;
+}
+
+/* Tulostaulukko-modal */
+.scores-modal-content {
+  max-height: 80vh;
+  overflow-y: auto;
+  min-width: 340px;
+  gap: 20px;
+}
+
+.scores-modal-content h2 {
+  color: #ffd700;
+  font-size: 1.3rem;
+}
+
+.scores-tables {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  text-align: left;
+}
+
+.score-table h3 {
+  color: #e94560;
+  margin-bottom: 8px;
+  font-size: 1rem;
+  border-bottom: 1px solid #333;
+  padding-bottom: 4px;
+}
+
+.score-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.score-table th,
+.score-table td {
+  padding: 5px 10px;
+  border-bottom: 1px solid #2a2a4a;
+  font-size: 0.9rem;
+}
+
+.score-table th {
+  color: #888;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.score-table td:last-child {
+  text-align: right;
+  font-family: 'Courier New', monospace;
+  color: #ffd700;
+}
+
+.score-table tr:hover td {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.no-scores {
+  color: #555;
+  text-align: center;
+  padding: 8px;
+  font-style: italic;
+}
+
+/* --- Responsiivisuus --- */
+@media (max-width: 480px) {
+  body { padding: 12px; }
+
+  header h1 { font-size: 1.4rem; }
+
+  .cell {
+    width: 26px;
+    height: 26px;
+    font-size: 0.78rem;
+  }
+
+  .info-box {
+    font-size: 1rem;
+    min-width: 68px;
+    padding: 4px 8px;
+  }
+
+  .new-game-btn {
+    font-size: 1.4rem;
+    width: 42px;
+    height: 42px;
+  }
+
+  .diff-btn { padding: 6px 14px; font-size: 0.82rem; }
+
+  .modal-content { padding: 24px 20px; min-width: 260px; }
+  .modal-message { font-size: 1.3rem; }
+  .scores-modal-content { min-width: 280px; }
+}

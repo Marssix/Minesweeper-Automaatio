@@ -1,0 +1,299 @@
+# Domain Memory v1.0
+# Persistent structured state for agent workflows
+# Location: specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/domain-memory.yaml
+#
+# CRITICAL: This file lives ON DISK, not in agent context.
+# Workers read/write to this file. No shared context between Workers.
+# Tests are the SOURCE OF TRUTH for feature status.
+
+version: "1.0"
+created: "2026-03-28T00:00:00Z"
+last_updated: "2026-03-28T07:00:00Z"
+
+# === PROJECT GOAL ===
+goal:
+  original_prompt: "minesweeper-peli selaimessa pelattava klassinen miinaharava-peli"
+  expanded_description: >
+    A classic Minesweeper game playable in the browser, implemented in plain
+    HTML, CSS, and JavaScript with no external framework. The game should be
+    delivered as a minimal file structure (ideally a single self-contained
+    HTML file or index.html + game.js + style.css). It must support the
+    traditional Minesweeper rules: left-click to reveal a cell, right-click
+    to place/remove a flag, auto-expand empty regions via flood-fill, display
+    adjacent mine counts, and correctly detect win/lose conditions. Three
+    difficulty presets (Beginner 9x9/10, Intermediate 16x16/40, Expert
+    30x16/99) should be available. A timer tracks elapsed seconds and a mine
+    counter shows remaining unflagged mines.
+  success_criteria:
+    - "A valid game board renders in the browser with correct grid dimensions for each difficulty"
+    - "Mines are placed randomly without overlapping and never on the first clicked cell"
+    - "Left-clicking a cell reveals it; numbered cells show correct adjacent mine count"
+    - "Flood-fill auto-reveal expands recursively through all connected empty cells"
+    - "Right-clicking a cell cycles through flagged/unflagged states and updates the mine counter"
+    - "Win condition triggers when all non-mine cells are revealed"
+    - "Lose condition triggers immediately when a mine cell is revealed"
+    - "A seconds timer starts on first click and stops on win/lose"
+    - "Three difficulty presets (Beginner, Intermediate, Expert) change board size and mine count"
+    - "A New Game button resets the board without reloading the page"
+  constraints:
+    - "No external JavaScript frameworks or libraries (vanilla JS only)"
+    - "Must run entirely in the browser - no server-side code"
+    - "Single HTML file or minimal file structure (HTML + CSS + JS only)"
+    - "Must work in modern browsers (Chrome, Firefox, Edge latest versions)"
+    - "Right-click context menu must be suppressed on the game board"
+
+# === FEATURE BACKLOG ===
+features:
+  - id: "F001"
+    name: "HTML/CSS game shell and board grid rendering"
+    description: >
+      Create the HTML skeleton (index.html), stylesheet (style.css), and the
+      JavaScript module entry point (game.js). Implement the board container
+      and dynamic grid generation: given rows, cols, produce a CSS Grid layout
+      where each cell is a <div> with data attributes (row, col, mine,
+      revealed, flagged). Cells must visually distinguish unrevealed, revealed
+      empty, revealed numbered, flagged, and mine-exploded states via CSS
+      classes. Include the header bar with mine counter display, timer display,
+      and New Game button.
+    status: "completed"
+    test_file: "specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/tests/test_F001_board_render.js"
+    impl_file: "specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/src/index.html"
+    priority: 1
+    dependencies: []
+    domain: "frontend"
+    last_attempt:
+      timestamp: "2026-03-28T01:00:00Z"
+      agent: "worker"
+      result: "completed"
+      error: null
+    attempts:
+      - timestamp: "2026-03-28T01:00:00Z"
+        approach: "CSS Grid board with BEM class matrix, delegated event listeners, modular game.js with exported functions"
+        result: "completed"
+
+  - id: "F002"
+    name: "Mine placement and board initialisation logic"
+    description: >
+      Implement the mine-placement algorithm in JavaScript. Mines are placed
+      randomly after the player's first click, guaranteeing the first cell is
+      always safe. The function accepts (rows, cols, mineCount, safeCell) and
+      returns a 2-D board array where each cell object stores: mine (bool),
+      revealed (bool), flagged (bool), adjacentMines (int). After placing
+      mines, compute adjacentMines for every non-mine cell by counting the
+      8-directional neighbours.
+    status: "completed"
+    test_file: "specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/tests/test_F002_mine_placement.js"
+    impl_file: "specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/src/game.js"
+    priority: 2
+    dependencies: ["F001"]
+    domain: "frontend"
+    last_attempt:
+      timestamp: "2026-03-28T02:00:00Z"
+      agent: "worker"
+      result: "completed"
+      error: null
+    attempts:
+      - timestamp: "2026-03-28T02:00:00Z"
+        approach: "Dual-signature placeMines/computeAdjacentCounts (board-derived rows/cols), Fisher-Yates partial shuffle, pure initBoardPure factory; guarded document access for Node.js test runner; 26/26 tests passing"
+        result: "completed"
+
+  - id: "F003"
+    name: "Cell reveal logic with flood-fill auto-expand"
+    description: >
+      Implement the reveal action triggered by left-click. When a cell is
+      revealed: if it is a mine end the game (lose); if adjacentMines > 0
+      reveal only that cell and display the count; if adjacentMines == 0
+      perform a recursive (or iterative BFS/DFS) flood-fill that reveals all
+      connected empty cells and their numbered border cells. Already-revealed
+      and flagged cells must be skipped. Update DOM cell classes after reveal.
+    status: "completed"
+    test_file: "specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/tests/test_F003_cell_reveal.js"
+    impl_file: "specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/src/game.js"
+    priority: 11
+    dependencies: ["F002"]
+    domain: "frontend"
+    last_attempt:
+      timestamp: "2026-03-28T03:00:00Z"
+      agent: "worker"
+      result: "completed"
+      error: null
+    attempts:
+      - timestamp: "2026-03-28T03:00:00Z"
+        approach: "revealCell/floodFill already implemented; added typeof document guards to all DOM functions (updateCellDOM, updateMineCounter, showEndMessage, triggerLose, tickTimer, resetTimerDisplay); created test_F003_cell_reveal.js with 18 passing tests covering numbered reveal, BFS flood-fill, flagged/revealed skip, mine lose, expert board iterative BFS"
+        result: "completed"
+
+  - id: "F004"
+    name: "Flag placement and mine counter"
+    description: >
+      Implement right-click flag toggling. Right-clicking an unrevealed cell
+      cycles: unflagged -> flagged -> unflagged. Flagged cells cannot be
+      revealed until unflagged. The mine counter in the header shows
+      (totalMines - flaggedCount) and updates in real time. Suppress the
+      browser's native context menu on the game board via preventDefault.
+    status: "completed"
+    test_file: "specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/tests/test_F004_flag_placement.js"
+    impl_file: "specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/src/game.js"
+    priority: 12
+    dependencies: ["F001"]
+    domain: "frontend"
+    last_attempt:
+      timestamp: "2026-03-28T04:00:00Z"
+      agent: "worker"
+      result: "completed"
+      error: null
+    attempts:
+      - timestamp: "2026-03-28T04:00:00Z"
+        approach: "toggleFlag/updateMineCounter already implemented in game.js; contextmenu handler calls preventDefault and toggleFlag; revealCell guards flagged cells; created test_F004_flag_placement.js with 22 passing tests"
+        result: "completed"
+
+  - id: "F005"
+    name: "Win and lose condition detection"
+    description: >
+      After every reveal action check win/lose state. Lose: the revealed cell
+      was a mine - expose all mines on the board, mark the clicked mine with
+      an 'exploded' class, disable further interaction, and show a lose
+      message. Win: every non-mine cell is revealed - stop the timer, disable
+      interaction, auto-flag all remaining mines, and show a win message. Both
+      end states must be clearly communicated to the player (modal, banner, or
+      overlay).
+    status: "completed"
+    test_file: "specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/tests/test_F005_win_lose.js"
+    impl_file: "specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/src/game.js"
+    priority: 21
+    dependencies: ["F003", "F004"]
+    domain: "frontend"
+    last_attempt:
+      timestamp: "2026-03-28T05:00:00Z"
+      agent: "worker"
+      result: "completed"
+      error: null
+    attempts:
+      - timestamp: "2026-03-28T05:00:00Z"
+        approach: "checkWin/triggerWin/triggerLose/showEndMessage already implemented in game.js; created test_F005_win_lose.js with 21 passing tests covering all win/lose state transitions, auto-flagging, timer stop, gameOver guard, and integration with revealCell"
+        result: "completed"
+
+  - id: "F006"
+    name: "Elapsed-time timer"
+    description: >
+      Implement a seconds timer that starts on the player's first cell click
+      (not on page load) and stops when the game ends (win or lose). The
+      timer display in the header updates every second (setInterval). Maximum
+      displayed value is 999. Resetting the game stops and clears the timer.
+    status: "completed"
+    test_file: "specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/tests/test_F006_timer.js"
+    impl_file: "specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/src/game.js"
+    priority: 22
+    dependencies: ["F001"]
+    domain: "frontend"
+    last_attempt:
+      timestamp: "2026-03-28T06:00:00Z"
+      agent: "worker"
+      result: "completed"
+      error: null
+    attempts:
+      - timestamp: "2026-03-28T06:00:00Z"
+        approach: "tickTimer exported, renderBoard guarded for Node.js (typeof document), created test_F006_timer.js with 26 passing tests covering startTimer/stopTimer/tickTimer/resetTimerDisplay/initBoard reset/win+lose integration"
+        result: "completed"
+
+  - id: "F007"
+    name: "Difficulty presets and New Game reset"
+    description: >
+      Add a difficulty selector (Beginner 9x9/10, Intermediate 16x16/40,
+      Expert 30x16/99) rendered as radio buttons or a <select> in the header.
+      The New Game button (and difficulty change) tears down the current board,
+      stops any running timer, resets the mine counter, and re-renders a fresh
+      board at the selected difficulty without a page reload. The current
+      difficulty selection must persist across resets within the same session.
+    status: "completed"
+    test_file: "specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/tests/test_F007_difficulty_reset.js"
+    impl_file: "specs/001-minesweeper-peli-selaimessa-pelattava-klassinen/src/game.js"
+    priority: 41
+    dependencies: ["F001", "F002", "F006"]
+    domain: "frontend"
+    last_attempt:
+      timestamp: "2026-03-28T07:00:00Z"
+      agent: "worker"
+      result: "completed"
+      error: null
+    attempts:
+      - timestamp: "2026-03-28T07:00:00Z"
+        approach: "Added currentDifficulty to gameState, startNewGame(difficulty) as full-reset entry-point aliasing initBoard, updated newGame() to use gameState.currentDifficulty, updated setDifficulty/handleDifficultyChange to call startNewGame, exported startNewGame; created test_F007_difficulty_reset.js with 48 passing tests"
+        result: "completed"
+
+# === PROGRESS LOG ===
+log:
+  - timestamp: "2026-03-28T00:00:00Z"
+    agent: "initializer"
+    action: "expanded_goal"
+    feature_id: null
+    result: "Initialized domain memory with 7 features for classic browser Minesweeper (vanilla HTML/CSS/JS)"
+    duration_ms: 0
+  - timestamp: "2026-03-28T01:00:00Z"
+    agent: "worker"
+    action: "completed_feature"
+    feature_id: "F001"
+    result: "Created index.html, style.css, game.js with full renderBoard, CSS Grid layout, BEM cell classes, header bar, delegated event listeners, and complete game.js skeleton with all section stubs"
+    duration_ms: 0
+  - timestamp: "2026-03-28T02:00:00Z"
+    agent: "worker"
+    action: "completed_feature"
+    feature_id: "F002"
+    result: "Updated placeMines/computeAdjacentCounts to dual-signature (board-derived rows/cols), added pure initBoardPure factory, guarded document access for Node.js, created tests/harness.js and tests/test_F002_mine_placement.js with 26 passing tests"
+    duration_ms: 0
+  - timestamp: "2026-03-28T03:00:00Z"
+    agent: "worker"
+    action: "completed_feature"
+    feature_id: "F003"
+    result: "Added typeof document guards to updateCellDOM, updateMineCounter, showEndMessage, triggerLose, tickTimer, resetTimerDisplay; created test_F003_cell_reveal.js with 18 passing tests covering revealCell and iterative BFS floodFill"
+    duration_ms: 0
+  - timestamp: "2026-03-28T04:00:00Z"
+    agent: "worker"
+    action: "completed_feature"
+    feature_id: "F004"
+    result: "toggleFlag/updateMineCounter already implemented; contextmenu handler calls preventDefault+toggleFlag; revealCell guards flagged cells; created test_F004_flag_placement.js with 22 passing tests"
+    duration_ms: 0
+  - timestamp: "2026-03-28T05:00:00Z"
+    agent: "worker"
+    action: "completed_feature"
+    feature_id: "F005"
+    result: "checkWin/triggerWin/triggerLose/showEndMessage already implemented in game.js; created test_F005_win_lose.js with 21 passing tests covering win/lose state transitions, auto-flagging, timer stop, gameOver guard, and revealCell integration"
+    duration_ms: 0
+  - timestamp: "2026-03-28T06:00:00Z"
+    agent: "worker"
+    action: "completed_feature"
+    feature_id: "F006"
+    result: "Exported tickTimer, added typeof document guard to renderBoard; created test_F006_timer.js with 26 passing tests covering all timer functions and win/lose integration"
+  - timestamp: "2026-03-28T07:00:00Z"
+    agent: "worker"
+    action: "completed_feature"
+    feature_id: "F007"
+    result: "Added currentDifficulty to gameState, startNewGame() full-reset entry-point, updated newGame()/setDifficulty/handleDifficultyChange to use startNewGame; created test_F007_difficulty_reset.js with 48 passing tests; all 7 feature test suites pass (161 total tests)"
+    duration_ms: 0
+
+# === TRIED APPROACHES ===
+tried: {}
+
+# === CURRENT FOCUS ===
+current:
+  feature_id: null
+  started_at: null
+  status: "idle"
+  last_completed: "F007"
+
+# === TEST SUMMARY ===
+tests:
+  total: 7
+  passing: 7
+  failing: 0
+  skipped: 0
+  last_run: "2026-03-28T07:00:00Z"
+  command: "node --experimental-vm-modules tests/test_F007_difficulty_reset.js"
+  coverage: null
+
+# === METADATA ===
+metadata:
+  workflow_type: "feature"
+  parent_epic: null
+  sprint_id: null
+  source: "initializer"
+  migration_date: null

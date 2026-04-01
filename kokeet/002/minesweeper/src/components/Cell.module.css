@@ -1,0 +1,63 @@
+.cell {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+  font-family: monospace;
+  user-select: none;
+  box-sizing: border-box;
+  cursor: pointer;
+  outline: none;
+}
+
+.unrevealed {
+  background: #bdbdbd;
+  border: 3px outset #fff;
+  cursor: pointer;
+}
+
+.unrevealed:hover {
+  background: #cacaca;
+}
+
+.flagged {
+  background: #bdbdbd;
+  border: 3px outset #fff;
+  cursor: pointer;
+}
+
+.revealed {
+  background: #c8c8c8;
+  border: 1px solid #999;
+  cursor: default;
+}
+
+.mine {
+  background: #c8c8c8;
+  border: 1px solid #999;
+  cursor: default;
+}
+
+.detonated {
+  background: red;
+  border: 1px solid #999;
+  cursor: default;
+}
+
+.wrongFlag {
+  background: #c8c8c8;
+  border: 1px solid #999;
+  cursor: default;
+}
+
+.n1 { color: #0000ff; }
+.n2 { color: #007b00; }
+.n3 { color: #ff0000; }
+.n4 { color: #00007b; }
+.n5 { color: #7b0000; }
+.n6 { color: #007b7b; }
+.n7 { color: #000000; }
+.n8 { color: #7b7b7b; }

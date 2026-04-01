@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minesweeper</title>
+  <style>
+    /* ── Reset ──────────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Page ───────────────────────────────────────────────────────────────── */
+    body {
+      background: #c0c0c0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px 12px;
+      gap: 12px;
+    }
+
+    h1 { font-size: 1.4rem; letter-spacing: 1px; }
+
+    /* ── Controls bar ───────────────────────────────────────────────────────── */
+    #controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    #custom-controls {
+      display: none;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    #custom-controls.visible { display: flex; }
+
+    label { font-size: 0.9rem; }
+
+    select, input[type="number"], button {
+      padding: 5px 10px;
+      font-size: 0.95rem;
+      background: #c0c0c0;
+      border: 2px solid;
+      border-color: #ffffff #808080 #808080 #ffffff;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    input[type="number"] { width: 62px; text-align: center; }
+
+    button:active {
+      border-color: #808080 #ffffff #ffffff #808080;
+    }
+
+    /* ── Game container ─────────────────────────────────────────────────────── */
+    #game-container {
+      border: 4px solid;
+      border-color: #ffffff #808080 #808080 #ffffff;
+      padding: 8px;
+      background: #c0c0c0;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    /* ── Header (LCD + smiley) ──────────────────────────────────────────────── */
+    #header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 4px solid;
+      border-color: #808080 #ffffff #ffffff #808080;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+    }
+
+    .lcd {
+      background: #000;
+      color: #f00;
+      font-family: 'Courier New', monospace;
+      font-size: 1.6rem;
+      font-weight: bold;
+      padding: 2px 6px;
+      min-width: 3.2ch;
+      text-align: right;
+      letter-spacing: 3px;
+      border: 2px inset #808080;
+    }
+
+    #smiley-btn {
+      font-size: 1.4rem;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid;
+      border-color: #ffffff #808080 #808080 #ffffff;
+      background: #c0c0c0;
+      cursor: pointer;
+      padding: 0;
+      user-select: none;
+      line-height: 1;
+    }
+    #smiley-btn:active {
+      border-color: #808080 #ffffff #ffffff #808080;
+    }
+
+    /* ── Board ──────────────────────────────────────────────────────────────── */
+    #board {
+      display: grid;
+      border: 4px solid;
+      border-color: #808080 #ffffff #ffffff #808080;
+    }
+
+    /* ── Cells ──────────────────────────────────────────────────────────────── */
+    .cell {
+      --sz: 32px;
+      width: var(--sz);
+      height: var(--sz);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+      border: 2px solid;
+      border-color: #ffffff #808080 #808080 #ffffff;
+      background: #c0c0c0;
+      position: relative;
+      transition: background 0.05s;
+    }
+
+    .cell:focus {
+      outline: 2px dotted #000;
+      outline-offset: -3px;
+      z-index: 1;
+    }
+
+    /* Revealed state — flat / inset look */
+    .cell.revealed {
+      border: 1px solid #808080;
+      cursor: default;
+      background: #c0c0c0;
+    }
+
+    /* Number colours — classic Minesweeper palette */
+    .cell[data-num="1"] { color: #0000ff; }
+    .cell[data-num="2"] { color: #007700; }
+    .cell[data-num="3"] { color: #ff0000; }
+    .cell[data-num="4"] { color: #000077; }
+    .cell[data-num="5"] { color: #770000; }
+    .cell[data-num="6"] { color: #007777; }
+    .cell[data-num="7"] { color: #111111; }
+    .cell[data-num="8"] { color: #777777; }
+
+    /* Flag */
+    .cell.flagged::after  { content: '🚩'; font-size: 15px; }
+
+    /* Mine revealed on loss */
+    .cell.mine-revealed::after { content: '💣'; font-size: 15px; }
+
+    /* The mine the player hit — red background */
+    .cell.mine-hit { background: #ff0000 !important; }
+    .cell.mine-hit::after { content: '💣'; font-size: 15px; }
+
+    /* Flag on a non-mine cell */
+    .cell.wrong-flag { background: #c0c0c0; }
+    .cell.wrong-flag::after { content: '❌'; font-size: 14px; }
+
+    /* ── Status message ─────────────────────────────────────────────────────── */
+    #message {
+      min-height: 1.6em;
+      font-size: 1.05rem;
+      font-weight: bold;
+      text-align: center;
+    }
+    #message.won  { color: #005500; }
+    #message.lost { color: #880000; }
+
+    /* ── Responsive ─────────────────────────────────────────────────────────── */
+    @media (max-width: 400px) {
+      .cell {
+        --sz: 24px;
+        font-size: 0.7rem;
+      }
+      .cell.flagged::after,
+      .cell.mine-revealed::after,
+      .cell.mine-hit::after,
+      .cell.wrong-flag::after { font-size: 11px; }
+      .lcd { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>💣 Minesweeper</h1>
+
+  <!-- Controls -->
+  <div id="controls">
+    <label for="difficulty">Difficulty:</label>
+    <select id="difficulty" aria-label="Select difficulty">
+      <option value="easy">Easy — 9×9, 10 mines</option>
+      <option value="medium">Medium — 16×16, 40 mines</option>
+      <option value="hard">Hard — 30×16, 99 mines</option>
+      <option value="custom">Custom…</option>
+    </select>
+    <button id="new-game-btn">New Game</button>
+  </div>
+
+  <div id="custom-controls" aria-label="Custom game settings">
+    <label>Cols: <input id="custom-cols"  type="number" value="10" min="8" max="30"></label>
+    <label>Rows: <input id="custom-rows"  type="number" value="10" min="8" max="24"></label>
+    <label>Mines:<input id="custom-mines" type="number" value="15" min="1" max="700"></label>
+  </div>
+
+  <!-- Game panel -->
+  <div id="game-container">
+    <div id="header">
+      <div class="lcd" id="mine-counter" aria-label="Mines remaining">010</div>
+      <button id="smiley-btn" aria-label="New game">🙂</button>
+      <div class="lcd" id="timer-display" aria-label="Time elapsed">000</div>
+    </div>
+    <div id="board" role="grid" aria-label="Minesweeper board"></div>
+  </div>
+
+  <div id="message" role="status" aria-live="polite"></div>
+
+  <script>
+    // ── Constants ──────────────────────────────────────────────────────────────
+    const DIFFICULTIES = {
+      easy:   { cols: 9,  rows: 9,  mines: 10 },
+      medium: { cols: 16, rows: 16, mines: 40 },
+      hard:   { cols: 30, rows: 16, mines: 99 }
+    };
+
+    const ST = { UNREVEALED: 0, REVEALED: 1, FLAGGED: 2 };   // cell state
+    const GS = { IDLE: 'idle', PLAYING: 'playing', WON: 'won', LOST: 'lost' };
+
+    // ── Game state ─────────────────────────────────────────────────────────────
+    const g = {
+      grid: [],
+      cols: 9, rows: 9, totalMines: 10,
+      status: GS.IDLE,
+      firstClick: true,
+      minesLeft: 10,
+      seconds: 0,
+      timerInterval: null,
+      revealedCount: 0
+    };
+
+    // ── Initialisation ─────────────────────────────────────────────────────────
+    function initGame(cols, rows, mines) {
+      stopTimer();
+      g.cols = cols; g.rows = rows; g.totalMines = mines;
+      g.status = GS.IDLE;
+      g.firstClick = true;
+      g.minesLeft = mines;
+      g.seconds = 0;
+      g.revealedCount = 0;
+
+      g.grid = Array.from({ length: rows }, () =>
+        Array.from({ length: cols }, () => ({
+          hasMine: false, adjacentMines: 0,
+          state: ST.UNREVEALED, isHit: false, isWrongFlag: false
+        }))
+      );
+
+      render();
+      setMessage('', '');
+      setSmiley('🙂');
+    }
+
+    // ── Mine placement (safe first click) ──────────────────────────────────────
+    function placeMines(excludeRow, excludeCol) {
+      // Build exclusion zone: clicked cell + all 8 neighbours
+      const excl = new Set();
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          const r = excludeRow + dr, c = excludeCol + dc;
+          if (r >= 0 && r < g.rows && c >= 0 && c < g.cols)
+            excl.add(r * g.cols + c);
+        }
+      }
+
+      // Collect available positions
+      const pool = [];
+      for (let r = 0; r < g.rows; r++)
+        for (let c = 0; c < g.cols; c++)
+          if (!excl.has(r * g.cols + c)) pool.push([r, c]);
+
+      // Fisher-Yates shuffle
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      // Place mines
+      const count = Math.min(g.totalMines, pool.length);
+      for (let i = 0; i < count; i++) {
+        const [r, c] = pool[i];
+        g.grid[r][c].hasMine = true;
+      }
+
+      // Calculate adjacent counts for non-mine cells
+      for (let r = 0; r < g.rows; r++)
+        for (let c = 0; c < g.cols; c++)
+          if (!g.grid[r][c].hasMine)
+            g.grid[r][c].adjacentMines = neighborMineCount(r, c);
+    }
+
+    function neighborMineCount(row, col) {
+      let n = 0;
+      for (let dr = -1; dr <= 1; dr++)
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const r = row + dr, c = col + dc;
+          if (r >= 0 && r < g.rows && c >= 0 && c < g.cols && g.grid[r][c].hasMine) n++;
+        }
+      return n;
+    }
+
+    // ── Reveal cell ────────────────────────────────────────────────────────────
+    function revealCell(row, col) {
+      if (g.status === GS.WON || g.status === GS.LOST) return;
+      const cell = g.grid[row][col];
+      if (cell.state !== ST.UNREVEALED) return;
+
+      // First click: place mines, start timer
+      if (g.firstClick) {
+        g.firstClick = false;
+        placeMines(row, col);
+        startTimer();
+        g.status = GS.PLAYING;
+      }
+
+      if (cell.hasMine) {
+        cell.state = ST.REVEALED;
+        cell.isHit = true;
+        endGame(false);
+        return;
+      }
+
+      floodFill(row, col);
+      checkWin();
+    }
+
+    // ── Flood-fill (iterative BFS) ─────────────────────────────────────────────
+    function floodFill(startRow, startCol) {
+      const stack = [[startRow, startCol]];
+      const visited = new Set();
+
+      while (stack.length) {
+        const [r, c] = stack.pop();
+        const key = r * g.cols + c;
+        if (visited.has(key)) continue;
+        visited.add(key);
+
+        const cell = g.grid[r][c];
+        if (cell.state !== ST.UNREVEALED || cell.hasMine) continue;
+
+        cell.state = ST.REVEALED;
+        g.revealedCount++;
+
+        if (cell.adjacentMines === 0) {
+          for (let dr = -1; dr <= 1; dr++)
+            for (let dc = -1; dc <= 1; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const nr = r + dr, nc = c + dc;
+              if (nr >= 0 && nr < g.rows && nc >= 0 && nc < g.cols)
+                if (!visited.has(nr * g.cols + nc) && g.grid[nr][nc].state === ST.UNREVEALED)
+                  stack.push([nr, nc]);
+            }
+        }
+      }
+    }
+
+    // ── Flag toggle ────────────────────────────────────────────────────────────
+    function toggleFlag(row, col) {
+      if (g.status === GS.WON || g.status === GS.LOST) return;
+      if (g.status === GS.IDLE) return; // no flagging before first reveal
+      const cell = g.grid[row][col];
+      if (cell.state === ST.UNREVEALED) {
+        cell.state = ST.FLAGGED;
+        g.minesLeft--;
+      } else if (cell.state === ST.FLAGGED) {
+        cell.state = ST.UNREVEALED;
+        g.minesLeft++;
+      }
+    }
+
+    // ── Win detection ──────────────────────────────────────────────────────────
+    function checkWin() {
+      if (g.revealedCount === g.rows * g.cols - g.totalMines) endGame(true);
+    }
+
+    // ── End game ───────────────────────────────────────────────────────────────
+    function endGame(won) {
+      g.status = won ? GS.WON : GS.LOST;
+      stopTimer();
+
+      if (won) {
+        // Auto-flag remaining mines
+        for (let r = 0; r < g.rows; r++)
+          for (let c = 0; c < g.cols; c++)
+            if (g.grid[r][c].hasMine) g.grid[r][c].state = ST.FLAGGED;
+        g.minesLeft = 0;
+        setMessage('🎉 You won! Time: ' + g.seconds + 's', 'won');
+        setSmiley('😎');
+      } else {
+        // Reveal all undetected mines; mark wrong flags
+        for (let r = 0; r < g.rows; r++)
+          for (let c = 0; c < g.cols; c++) {
+            const cell = g.grid[r][c];
+            if (cell.hasMine && cell.state !== ST.FLAGGED) cell.state = ST.REVEALED;
+            if (!cell.hasMine && cell.state === ST.FLAGGED)  cell.isWrongFlag = true;
+          }
+        setMessage('💥 Game over! Try again.', 'lost');
+        setSmiley('😵');
+      }
+    }
+
+    // ── Timer ──────────────────────────────────────────────────────────────────
+    function startTimer() {
+      g.timerInterval = setInterval(() => {
+        g.seconds = Math.min(g.seconds + 1, 999);
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(g.timerInterval);
+      g.timerInterval = null;
+    }
+
+    // ── Rendering ──────────────────────────────────────────────────────────────
+    function render() {
+      const board = document.getElementById('board');
+      board.style.gridTemplateColumns = `repeat(${g.cols}, var(--sz, 32px))`;
+      board.innerHTML = '';
+
+      const frag = document.createDocumentFragment();
+
+      for (let r = 0; r < g.rows; r++) {
+        for (let c = 0; c < g.cols; c++) {
+          const cell = g.grid[r][c];
+          const el = document.createElement('div');
+          el.className = 'cell';
+          el.dataset.row = r;
+          el.dataset.col = c;
+          el.setAttribute('role', 'gridcell');
+          el.setAttribute('tabindex', '0');
+
+          if (cell.state === ST.REVEALED) {
+            el.classList.add('revealed');
+            if (cell.hasMine) {
+              el.classList.add(cell.isHit ? 'mine-hit' : 'mine-revealed');
+              el.setAttribute('aria-label', cell.isHit ? 'Mine — you hit this!' : 'Mine');
+            } else if (cell.adjacentMines > 0) {
+              el.textContent = cell.adjacentMines;
+              el.dataset.num = cell.adjacentMines;
+              el.setAttribute('aria-label', cell.adjacentMines + ' adjacent mine' + (cell.adjacentMines > 1 ? 's' : ''));
+            } else {
+              el.setAttribute('aria-label', 'Empty');
+            }
+          } else if (cell.state === ST.FLAGGED) {
+            if (cell.isWrongFlag) {
+              el.classList.add('revealed', 'wrong-flag');
+              el.setAttribute('aria-label', 'Wrong flag — no mine here');
+            } else {
+              el.classList.add('flagged');
+              el.setAttribute('aria-label', 'Flagged');
+            }
+          } else {
+            el.setAttribute('aria-label', 'Unrevealed cell, row ' + (r + 1) + ' column ' + (c + 1));
+          }
+
+          frag.appendChild(el);
+        }
+      }
+
+      board.appendChild(frag);
+      updateMineCounter();
+      updateTimerDisplay();
+    }
+
+    function updateMineCounter() {
+      const n = Math.max(-99, Math.min(999, g.minesLeft));
+      let display;
+      if (n < 0) display = '-' + String(Math.abs(n)).padStart(2, '0');
+      else        display = String(n).padStart(3, '0');
+      document.getElementById('mine-counter').textContent = display;
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById('timer-display').textContent = String(g.seconds).padStart(3, '0');
+    }
+
+    function setMessage(text, cls) {
+      const el = document.getElementById('message');
+      el.textContent = text;
+      el.className = cls;
+    }
+
+    function setSmiley(emoji) {
+      document.getElementById('smiley-btn').textContent = emoji;
+    }
+
+    // ── Event wiring ───────────────────────────────────────────────────────────
+    const board = document.getElementById('board');
+
+    board.addEventListener('click', e => {
+      const cell = e.target.closest('.cell');
+      if (!cell) return;
+      revealCell(+cell.dataset.row, +cell.dataset.col);
+      render();
+    });
+
+    board.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      const cell = e.target.closest('.cell');
+      if (!cell) return;
+      toggleFlag(+cell.dataset.row, +cell.dataset.col);
+      render();
+    });
+
+    board.addEventListener('keydown', e => {
+      const el = e.target.closest('.cell');
+      if (!el) return;
+      const row = +el.dataset.row;
+      const col = +el.dataset.col;
+
+      switch (e.key) {
+        case 'Enter':
+        case ' ':
+          e.preventDefault();
+          revealCell(row, col);
+          render();
+          // Re-focus same position (render rebuilds DOM)
+          focusCell(row, col);
+          break;
+        case 'f':
+        case 'F':
+          toggleFlag(row, col);
+          render();
+          focusCell(row, col);
+          break;
+        case 'ArrowUp':    e.preventDefault(); focusCell(row - 1, col); break;
+        case 'ArrowDown':  e.preventDefault(); focusCell(row + 1, col); break;
+        case 'ArrowLeft':  e.preventDefault(); focusCell(row, col - 1); break;
+        case 'ArrowRight': e.preventDefault(); focusCell(row, col + 1); break;
+      }
+    });
+
+    function focusCell(row, col) {
+      if (row < 0 || row >= g.rows || col < 0 || col >= g.cols) return;
+      const el = board.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+      if (el) el.focus();
+    }
+
+    document.getElementById('smiley-btn').addEventListener('click', startNewGame);
+    document.getElementById('new-game-btn').addEventListener('click', startNewGame);
+
+    document.getElementById('difficulty').addEventListener('change', function () {
+      document.getElementById('custom-controls').classList.toggle('visible', this.value === 'custom');
+    });
+
+    function startNewGame() {
+      const diff = document.getElementById('difficulty').value;
+      let cols, rows, mines;
+      if (diff === 'custom') {
+        cols  = clamp(+document.getElementById('custom-cols').value,  8,  30);
+        rows  = clamp(+document.getElementById('custom-rows').value,  8,  24);
+        mines = clamp(+document.getElementById('custom-mines').value, 1, cols * rows - 1);
+        // Write clamped values back
+        document.getElementById('custom-cols').value  = cols;
+        document.getElementById('custom-rows').value  = rows;
+        document.getElementById('custom-mines').value = mines;
+      } else {
+        ({ cols, rows, mines } = DIFFICULTIES[diff]);
+      }
+      initGame(cols, rows, mines);
+    }
+
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v || min)); }
+
+    // ── Start ──────────────────────────────────────────────────────────────────
+    initGame(9, 9, 10);
+  </script>
+</body>
+</html>

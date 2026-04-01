@@ -1,0 +1,253 @@
+# Domain Memory v1.0
+# Persistent structured state for agent workflows
+# Location: specs/001-minesweeper-peli/domain-memory.yaml
+#
+# CRITICAL: This file lives ON DISK, not in agent context.
+# Workers read/write to this file. No shared context between Workers.
+# Tests are the SOURCE OF TRUTH for feature status.
+
+version: "1.0"
+created: "2026-03-30T00:00:00Z"
+last_updated: "2026-03-30T00:00:00Z"
+
+# === PROJECT GOAL ===
+goal:
+  original_prompt: "Minesweeper peli — selainpohjainen klassinen Miinaharava-peli (HTML/CSS/JavaScript, ei frameworkeja)"
+  expanded_description: >
+    Build a fully playable classic Minesweeper game that runs in the browser using
+    only vanilla HTML, CSS and JavaScript (no frameworks, no build tools required).
+    The game must support configurable difficulty levels (beginner / intermediate / expert),
+    render a grid board, place mines randomly, reveal cells with recursive flood-fill for
+    empty areas, flag cells with right-click, display a live mine counter and elapsed-time
+    timer, detect win/loss conditions, and offer a new-game / reset button. All logic is
+    pure JS with no external dependencies. The single deliverable is index.html + optional
+    style.css + game.js that can be opened directly in any modern browser.
+  success_criteria:
+    - "Opening index.html in a browser shows a functional Minesweeper board"
+    - "Beginner (9x9, 10 mines), Intermediate (16x16, 40 mines), Expert (30x16, 99 mines) all work"
+    - "Left-clicking a mine ends the game and reveals the board"
+    - "Left-clicking an empty cell flood-fills all connected empty cells"
+    - "Right-clicking a cell places or removes a flag"
+    - "Mine counter decrements correctly as flags are placed"
+    - "Timer starts on first click and stops on win or loss"
+    - "Winning condition detected when all non-mine cells are revealed"
+    - "New Game button resets board, timer and mine counter"
+    - "No external libraries or build step required"
+  constraints:
+    - "Vanilla HTML/CSS/JavaScript only — no React, Vue, Node, npm etc."
+    - "Must work by opening index.html directly (file:// protocol)"
+    - "No backend or server required"
+    - "Target: any modern browser (Chrome, Firefox, Safari, Edge)"
+
+# === FEATURE BACKLOG ===
+features:
+  - id: "F001"
+    name: "Project scaffold — index.html + CSS + JS files"
+    description: >
+      Create the minimal file structure: index.html that loads style.css and game.js,
+      a <div id="app"> container, meta charset/viewport tags, and a reset button stub.
+      No game logic yet — just a working HTML shell that renders in the browser without
+      console errors.
+    status: "untested"
+    test_file: ""
+    impl_file: "index.html"
+    priority: 1
+    dependencies: []
+    domain: "frontend"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+  - id: "F002"
+    name: "Game board rendering (configurable grid)"
+    description: >
+      Implement a renderBoard(rows, cols) function in game.js that creates an HTML table
+      or CSS-grid of cells. Each cell is a <div> or <td> with a data-row and data-col
+      attribute. The board must be re-rendered cleanly when difficulty changes.
+      Verify visually that a 9x9, 16x16, and 30x16 grid all render correctly.
+    status: "untested"
+    test_file: ""
+    impl_file: "game.js"
+    priority: 2
+    dependencies: ["F001"]
+    domain: "frontend"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+  - id: "F003"
+    name: "Mine placement logic"
+    description: >
+      Implement placeMines(rows, cols, mineCount, safeCell) that randomly places mines
+      across the board, guaranteeing the first-clicked cell (safeCell) is never a mine.
+      Store mine positions in a 2-D boolean array. Write unit-testable pure functions:
+      given a fixed seed / deterministic call, mine count must equal mineCount and
+      safeCell must not be a mine.
+    status: "untested"
+    test_file: ""
+    impl_file: "game.js"
+    priority: 3
+    dependencies: ["F002"]
+    domain: "general"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+  - id: "F004"
+    name: "Cell reveal mechanic with flood-fill"
+    description: >
+      Implement revealCell(row, col) that:
+      1. Reveals the clicked cell (shows its adjacent-mine count or blank).
+      2. If the cell has 0 adjacent mines, recursively reveals all connected empty cells
+         (BFS/DFS flood-fill), stopping at numbered cells.
+      3. Does nothing if cell is already revealed or flagged.
+      Correct adjacency counts (1-8) must appear on numbered cells.
+    status: "untested"
+    test_file: ""
+    impl_file: "game.js"
+    priority: 4
+    dependencies: ["F003"]
+    domain: "general"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+  - id: "F005"
+    name: "Mine counter and elapsed-time timer"
+    description: >
+      Implement a HUD bar that shows:
+      - Mine counter: starts at mineCount, decrements by 1 per flag placed, increments
+        when a flag is removed. Minimum display value is 0.
+      - Timer: starts at 0 on the player's first click, increments every second using
+        setInterval, stops (and does not reset) when the game ends (win or loss).
+      Both values must update reactively in the DOM.
+    status: "untested"
+    test_file: ""
+    impl_file: "game.js"
+    priority: 5
+    dependencies: ["F004"]
+    domain: "frontend"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+  - id: "F006"
+    name: "Win and lose detection"
+    description: >
+      Implement game-end logic:
+      - LOSE: player reveals a mine cell — stop timer, reveal all mine positions,
+        mark incorrectly flagged cells, show "Game Over" message.
+      - WIN: all non-mine cells are revealed — stop timer, auto-flag remaining mines,
+        show "You Win!" message.
+      Both states must disable further cell interaction until New Game is clicked.
+    status: "untested"
+    test_file: ""
+    impl_file: "game.js"
+    priority: 6
+    dependencies: ["F004", "F005"]
+    domain: "general"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+  - id: "F007"
+    name: "New Game / Reset functionality"
+    description: >
+      Implement newGame(difficulty) that:
+      1. Clears the board DOM and internal state.
+      2. Resets the timer to 0 (and clears any running interval).
+      3. Resets the mine counter to the difficulty's mine count.
+      4. Re-renders a fresh unrevealed board.
+      The Reset/New Game button in the UI calls newGame with the currently selected
+      difficulty. The difficulty selector (beginner / intermediate / expert) also
+      triggers newGame when changed.
+    status: "untested"
+    test_file: ""
+    impl_file: "game.js"
+    priority: 7
+    dependencies: ["F006"]
+    domain: "frontend"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+  - id: "F008"
+    name: "Difficulty levels (beginner / intermediate / expert)"
+    description: >
+      Expose three named difficulty presets:
+        beginner:     9 rows  x  9 cols, 10 mines
+        intermediate: 16 rows x 16 cols, 40 mines
+        expert:       16 rows x 30 cols, 99 mines
+      A <select> or set of radio buttons in the UI lets the player choose difficulty
+      before or after a game. Selecting a new difficulty immediately starts a new game
+      at that size. All three presets must render without layout breakage on a 1280px
+      wide viewport.
+    status: "untested"
+    test_file: ""
+    impl_file: "game.js"
+    priority: 8
+    dependencies: ["F007"]
+    domain: "frontend"
+    last_attempt:
+      timestamp: null
+      agent: null
+      result: null
+      error: null
+    attempts: []
+
+# === PROGRESS LOG ===
+log:
+  - timestamp: "2026-03-30T00:00:00Z"
+    agent: "initializer"
+    action: "expanded_goal"
+    feature_id: null
+    result: "Expanded Minesweeper feature description into 8 concrete sub-features (F001-F008)"
+    duration_ms: 0
+
+# === TRIED APPROACHES ===
+tried: {}
+
+# === CURRENT FOCUS ===
+current:
+  feature_id: null
+  started_at: null
+  status: "idle"
+
+# === TEST SUMMARY ===
+tests:
+  total: 0
+  passing: 0
+  failing: 0
+  skipped: 0
+  last_run: null
+  command: ""
+  coverage: null
+
+# === METADATA ===
+metadata:
+  workflow_type: "feature"
+  parent_epic: null
+  sprint_id: null
+  source: "initializer"
+  migration_date: null

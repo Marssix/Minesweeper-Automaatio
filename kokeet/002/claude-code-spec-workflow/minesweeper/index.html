@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miinaharava</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <h1>Miinaharava</h1>
+
+    <div id="hud">
+      <div id="mine-count" class="hud-display" title="Jäljellä olevat miinat">
+        <span class="hud-icon">💣</span>
+        <span id="mine-counter">010</span>
+      </div>
+
+      <button id="new-game-btn" title="Uusi peli">🙂</button>
+
+      <div id="timer-display" class="hud-display" title="Aika sekunteissa">
+        <span id="timer">000</span>
+        <span class="hud-icon">⏱</span>
+      </div>
+    </div>
+
+    <div id="board"></div>
+
+    <div id="overlay" class="hidden">
+      <div id="overlay-content">
+        <div id="overlay-emoji"></div>
+        <div id="overlay-message"></div>
+        <button id="overlay-btn">Uusi peli</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

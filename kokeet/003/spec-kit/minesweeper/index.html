@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minesweeper</title>
+</head>
+<body>
+
+  <!-- ── Config Screen ───────────────────────────────────── -->
+  <div id="screen-config" class="screen">
+    <h1>💣 Minesweeper</h1>
+
+    <div class="difficulty-buttons">
+      <button data-difficulty="easy">Easy<br><small>9 × 9 · 10 mines</small></button>
+      <button data-difficulty="medium">Medium<br><small>16 × 16 · 40 mines</small></button>
+      <button data-difficulty="hard">Hard<br><small>30 × 16 · 99 mines</small></button>
+    </div>
+
+    <div class="custom-config">
+      <h2>Custom</h2>
+      <label>
+        Columns (5–30)
+        <input id="input-cols" type="number" min="5" max="30" value="9" />
+      </label>
+      <label>
+        Rows (5–24)
+        <input id="input-rows" type="number" min="5" max="24" value="9" />
+      </label>
+      <label>
+        Mines
+        <input id="input-mines" type="number" min="1" value="10" />
+      </label>
+    </div>
+
+    <p id="config-error" class="error" aria-live="polite"></p>
+    <button id="btn-start" class="btn-primary">Start Game</button>
+  </div>
+
+  <!-- ── Game Screen ─────────────────────────────────────── -->
+  <div id="screen-game" class="screen hidden">
+
+    <div class="hud">
+      <span class="hud-item" title="Remaining mines">💣 <span id="hud-mines">0</span></span>
+      <span id="hud-status" class="hud-status" aria-live="polite"></span>
+      <span class="hud-item" title="Elapsed time">⏱ <span id="hud-timer">0</span>s</span>
+    </div>
+
+    <div id="grid" role="grid" aria-label="Minesweeper grid"></div>
+
+    <div class="game-controls">
+      <button id="btn-restart">↺ Restart</button>
+      <button id="btn-new-game">⊞ New Game</button>
+    </div>
+
+    <p class="hint">Left-click to reveal · Right-click to flag</p>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
